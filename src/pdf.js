@@ -1,13 +1,15 @@
-import { PDFDocument, PageSizes } from "pdf-lib";
-
-const [width, height] = PageSizes.Letter;
-const gap = 18; // Quarter-inch margins and gutters in PDF points.
-const cellWidth = (width - 3 * gap) / 2;
-const cellHeight = (height - 3 * gap) / 2;
+import { PDFDocument } from "pdf-lib";
+import { getGap, getPageSize } from "./config";
 
 async function addSheets(output, pages) {
+  const { height, pageSize, width } = getPageSize();
+
+  const gap = getGap(); // Quarter-inch margins and gutters in PDF points.
+  const cellWidth = (width - 3 * gap) / 2;
+  const cellHeight = (height - 3 * gap) / 2;
+
   for (const page of pages) {
-    const sheet = output.addPage(PageSizes.Letter);
+    const sheet = output.addPage(pageSize);
     if (!page.node.Contents()) continue; // Preserve blank sheets.
 
     const copy = await output.embedPage(page);

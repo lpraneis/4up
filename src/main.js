@@ -4,6 +4,12 @@ const drop = document.querySelector("#drop");
 const input = document.querySelector("input[hidden]");
 const duplex = document.querySelector("#duplex");
 
+// Prevent unnecessary navigation.
+function preventNavigation(e) {
+  e.preventDefault();
+  return false;
+}
+
 function showMode() {
   const two = location.hash === "#two";
   document.querySelector("#single").hidden = two;

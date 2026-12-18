@@ -6,6 +6,7 @@
     "build": "cf build",
     "dev": "cf dev",
     "deploy": "cf deploy",
+    "start": "vite",
     "test": "vitest run",
     "test:watch": "vitest"
   },
