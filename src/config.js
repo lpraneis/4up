@@ -2,6 +2,7 @@ import { PageSizes } from "pdf-lib";
 
 const defaultGap = 18;
 const defaultPageSizeName = "Letter";
+const defaultPagesPerSheet = 4;
 
 function safeLocalStorageGet(key, defaultValue) {
   try {
@@ -37,16 +38,18 @@ export function setConfig(key, value) {
   safeLocalStorageSet(key, value);
 }
 
-export function getGap() {
-  const gap = getConfig("gap", defaultGap);
+function createGetParsedInt(key, defaultValue) {
+  return () => {
+    const value = getConfig(key, defaultValue);
 
-  if (typeof gap === "string") {
-    return parseInt(gap, "10");
-  } else if (typeof gap === "number") {
-    return gap;
-  }
+    if (typeof value === "string") {
+      return parseInt(value, "10");
+    } else if (typeof value === "number") {
+      return value;
+    }
 
-  return defaultGap;
+    return defaultValue;
+  };
 }
 
 export function getPageSize() {
@@ -67,3 +70,9 @@ export function getPageSize() {
     width,
   };
 }
+
+export const getGap = createGetParsedInt("gap", defaultGap);
+export const getPagesPerSheet = createGetParsedInt(
+  "pagesPerSheet",
+  defaultPagesPerSheet,
+);
