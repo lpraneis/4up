@@ -4,10 +4,16 @@ const drop = document.querySelector("#drop");
 const input = document.querySelector("input[hidden]");
 const duplex = document.querySelector("#duplex");
 
-// Prevent unnecessary navigation.
-function preventNavigation(e) {
+// Change modes without navigating when query parameters are present.
+function changeMode(e) {
   e.preventDefault();
+  history.pushState({}, "", e.target.href)
+  showMode();
   return false;
+}
+
+for (const link of document.querySelectorAll('a.change-modes')) {
+  link.onclick = changeMode;
 }
 
 function showMode() {
