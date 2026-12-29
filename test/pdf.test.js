@@ -76,6 +76,24 @@ describe("pdf", () => {
     await expect(fourUp(new File(["invalid"], "bad.pdf"))).rejects.toThrow();
   });
 
+  describe("given out of bounds numeric config", () => {
+    test.each(["0", "-1"])("falls back to 4 copies per sheet when pagesPerSheet is %s", async (pagesPerSheet) => {
+      mockLocalStorageMap = { pagesPerSheet };
+      const doc = await PDFDocument.load(await fourUp(await pdf("A")));
+      const [sheet] = doc.getPages();
+      expect(sheet.getSize()).toEqual({ width: 612, height: 792 });
+      expect(streamText(sheet.node.Contents().lookup(0)).match(/ Do/g)).toHaveLength(4);
+    });
+
+    test("falls back to the default gap when gap is not a number", async () => {
+      mockLocalStorageMap = { gap: "abc" };
+      const doc = await PDFDocument.load(await fourUp(await pdf("A")));
+      const [sheet] = doc.getPages();
+      expect(sheet.getSize()).toEqual({ width: 612, height: 792 });
+      expect(streamText(sheet.node.Contents().lookup(0)).match(/ Do/g)).toHaveLength(4);
+    });
+  });
+
   describe("given local storage configured A4 paper", () => {
     beforeEach(() => {
       localStorage.setItem("pageSizeName", "A4");

@@ -38,17 +38,18 @@ export function setConfig(key, value) {
   safeLocalStorageSet(key, value);
 }
 
-function createGetParsedInt(key, defaultValue) {
+function createGetParsedInt(key, defaultValue, isValid) {
   return () => {
     const value = getConfig(key, defaultValue);
 
+    let parsed;
     if (typeof value === "string") {
-      return parseInt(value, "10");
+      parsed = parseInt(value, "10");
     } else if (typeof value === "number") {
-      return value;
+      parsed = value;
     }
 
-    return defaultValue;
+    return Number.isFinite(parsed) && isValid(parsed) ? parsed : defaultValue;
   };
 }
 
@@ -71,8 +72,9 @@ export function getPageSize() {
   };
 }
 
-export const getGap = createGetParsedInt("gap", defaultGap);
+export const getGap = createGetParsedInt("gap", defaultGap, (value) => value >= 0);
 export const getPagesPerSheet = createGetParsedInt(
   "pagesPerSheet",
   defaultPagesPerSheet,
+  (value) => value >= 1,
 );
