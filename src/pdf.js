@@ -1,25 +1,37 @@
 import { PDFDocument } from "pdf-lib";
-import { getGap, getPageSize } from "./config";
+import { getGap, getPageSize, getPagesPerSheet } from "./config";
+import { findOptimalLayout } from "./findOptimalLayout";
 
 async function addSheets(output, pages) {
-  const { height, pageSize, width } = getPageSize();
+  const { pageSize } = getPageSize();
 
   const gap = getGap(); // Quarter-inch margins and gutters in PDF points.
-  const cellWidth = (width - 3 * gap) / 2;
-  const cellHeight = (height - 3 * gap) / 2;
+  const pagesPerSheet = getPagesPerSheet();
 
   for (const page of pages) {
-    const sheet = output.addPage(pageSize);
-    if (!page.node.Contents()) continue; // Preserve blank sheets.
+    if (!page.node.Contents()) {
+      // Preserve blank sheets.
+      output.addPage(pageSize);
+      continue;
+    }
 
     const copy = await output.embedPage(page);
-    const scale = Math.min(cellWidth / copy.width, cellHeight / copy.height);
-    const left = gap + (cellWidth - copy.width * scale) / 2;
-    const bottom = gap + (cellHeight - copy.height * scale) / 2;
+    const layout = findOptimalLayout(
+      [copy.width, copy.height],
+      pageSize,
+      pagesPerSheet,
+      gap,
+    );
 
-    for (const x of [left, left + cellWidth + gap]) {
-      for (const y of [bottom, bottom + cellHeight + gap]) {
-        sheet.drawPage(copy, { x, y, xScale: scale, yScale: scale });
+    const sheet = output.addPage(layout.pageSize);
+    for (const x of layout.x) {
+      for (const y of layout.y) {
+        sheet.drawPage(copy, {
+          x,
+          y,
+          xScale: layout.uniformScale,
+          yScale: layout.uniformScale,
+        });
       }
     }
   }
